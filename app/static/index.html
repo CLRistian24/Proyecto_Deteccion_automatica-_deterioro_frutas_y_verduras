@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshGuard Vision AI — MVP v1.0</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --ipn: #6b1d36;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(90deg, var(--ipn), #1e293b);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.18rem; font-weight: 700; }
+    header .subtitle { font-size: 0.82rem; color: #cbd5e1; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.green { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+    .badge.red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .container { max-width: 1240px; margin: 18px auto; padding: 0 20px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-card .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-card .value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+    .kpi-card .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Sub-pestañas dentro de Analizar Imagen */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #0b1120;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .subtab-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+      transition: all 0.15s;
+    }
+    .subtab-btn.active {
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; color: var(--accent); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    label { display: block; font-size: 0.81rem; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input, select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    button.primary {
+      margin-top: 14px;
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary-btn {
+      padding: 9px 14px;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    button.danger-btn {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .alert-banner {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .alert-banner.danger { display: block; background: rgba(239, 68, 68, 0.2); border: 1px solid var(--red); color: #fecaca; }
+    .alert-banner.ok { display: block; background: rgba(34, 197, 94, 0.15); border: 1px solid var(--green); color: #bbf7d0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.5); }
+    .preview-img, .webcam-video {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090d16;
+    }
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .auth-bar input { width: 170px; padding: 4px 8px; font-size: 0.8rem; font-family: monospace; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>FreshGuard Vision AI — Prototipo Definitivo Operativo (MVP v1.0)</h1>
+    <div class="subtitle">UPIIT - IPN | Detección de Frutas y Verduras (`YOLOv11n v1.0 Fine-Tuned` — 97.3% mAP50)</div>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <div class="auth-bar" title="Requisito 8: Autenticación obligatoria X-API-Key. Cambia este valor para probar acceso no autorizado (HTTP 401).">
+      <span style="font-size:0.76rem; color:var(--muted);">API Key (Req. 8):</span>
+      <input type="text" id="api_key_input" value="fg-token-demo-v1" />
+    </div>
+    <span class="badge green" id="current-date-badge">Fecha: Hoy</span>
+    <button class="danger-btn" onclick="resetDatabase()">Reiniciar a 0</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPIs Esenciales del Día (Requisito 5) -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="label">Estado / Modelo Activo</div>
+      <div class="value" style="color: var(--green); font-size: 1.25rem;" id="kpi-model">ONLINE (v1.0)</div>
+      <div class="sub" id="kpi-errors">Errores registrados hoy: 0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Volumen de Uso Hoy</div>
+      <div class="value" id="kpi-inspections">0</div>
+      <div class="sub">Inspecciones procesadas hoy</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Podridos Detectados Hoy</div>
+      <div class="value" style="color: var(--red);" id="kpi-rotten">0</div>
+      <div class="sub">Verduras en mal estado hoy</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Rostros Anonimizados Hoy</div>
+      <div class="value" style="color: var(--amber);" id="kpi-faces">0</div>
+      <div class="sub">Privacidad en origen (YuNet ONNX)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Latencia Media / Costo FinOps</div>
+      <div class="value" style="color: var(--accent);" id="kpi-latency">0 ms</div>
+      <div class="sub" id="kpi-unitcost">Costo medido: $0.000153 MXN</div>
+    </div>
+  </div>
+
+  <!-- Pestañas Principales -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-infer', this)">1. Analizar Imagen / Cámara en Vivo</button>
+    <button class="tab-btn" onclick="switchTab('tab-history', this)">2. Historial de Podridos Hoy (BD)</button>
+    <button class="tab-btn" onclick="switchTab('tab-mlops', this)">3. Tablero Admin y Pipeline MLOps (Req. 2 y 5)</button>
+    <button class="tab-btn" onclick="switchTab('tab-finops', this)">4. FinOps Operativo y Presupuesto (Req. 6)</button>
+    <button class="tab-btn" onclick="switchTab('tab-billing', this)">5. Estados de Cuenta y Conciliación (Req. 7)</button>
+  </div>
+
+  <!-- PESTAÑA 1: ANALIZAR IMAGEN (CON SUB-PESTAÑAS: ARCHIVO vs CÁMARA EN VIVO) -->
+  <div id="tab-infer" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          Entrada de Inspección
+          <button type="button" class="tab-btn" style="padding:4px 10px; font-size:0.76rem;" onclick="playSoftAlertSound()">Probar Sonido Alerta 🔔</button>
+        </h2>
+
+        <!-- Selector de Sub-pestaña -->
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" onclick="switchSubTab('sub-upload', this)">📁 Subir Archivo de Imagen</button>
+          <button type="button" class="subtab-btn" onclick="switchSubTab('sub-live', this)">📷 Monitoreo con Cámara en Vivo</button>
+        </div>
+
+        <!-- Configuración común: Sucursal, Cámara y Umbral -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div>
+            <label>Sucursal Cliente (StoreID)</label>
+            <select id="store_id">
+              <option value="store-01">store-01 — Tlaxcala Centro</option>
+              <option value="store-02">store-02 — Apizaco</option>
+              <option value="store-03">store-03 — Chiautempan</option>
+            </select>
+          </div>
+          <div>
+            <label>ID de Cámara (SHA-256)</label>
+            <input type="text" id="camera_id" value="cam-01" />
+          </div>
+        </div>
+
+        <label>Umbral de Confianza YOLOv11</label>
+        <input type="number" id="conf_threshold" value="0.25" min="0.05" max="0.95" step="0.05" />
+
+        <!-- SUB-PESTAÑA 1A: SUBIR ARCHIVO -->
+        <div id="sub-upload" class="subtab-panel active">
+          <form id="infer-form" onsubmit="submitInference(event)">
+            <label>Archivo de Imagen (`.jpg`, `.png`, `.webp`)</label>
+            <input type="file" id="image_file" name="file" required />
+            <button type="submit" class="primary">Analizar Imagen Subida</button>
+          </form>
+        </div>
+
+        <!-- SUB-PESTAÑA 1B: CÁMARA EN VIVO PROGRAMADA + CAPTURA INMEDIATA -->
+        <div id="sub-live" class="subtab-panel">
+          <div style="margin-top:12px;">
+            <video id="webcam-video" class="webcam-video" autoplay playsinline muted style="display:none; max-height:240px;"></video>
+            <canvas id="webcam-canvas" style="display:none;"></canvas>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" id="btn-start-cam" class="secondary-btn" style="flex:1;" onclick="toggleCamera()">Encender Cámara</button>
+            <button type="button" id="btn-detect-now" class="primary" style="flex:1; margin-top:0;" onclick="captureAndEvaluateNow()" disabled>⚡ Detectar Ahora Mismo</button>
+          </div>
+
+          <div style="background:#0b1120; border:1px solid var(--border); border-radius:8px; padding:12px; margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div style="flex:1; min-width:160px;">
+                <label style="margin-top:0;">Capturar automáticamente cada (minutos):</label>
+                <input type="number" id="interval_minutes" value="1" min="0.1" max="120" step="0.1" />
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+                <button type="button" id="btn-toggle-timer" class="secondary-btn" onclick="togglePeriodicTimer()" disabled>▶ Iniciar Monitoreo Automático</button>
+                <span id="timer-countdown" class="badge">Temporizador: Inactivo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL DERECHO: RESULTADO (COMPARTIDO POR AMBAS SUB-PESTAÑAS) -->
+      <div class="card">
+        <h2>Resultado del Análisis <span id="res-id-badge" class="badge">Esperando captura</span></h2>
+        <div id="alert-box" class="alert-banner"></div>
+        <img id="result-img" class="preview-img" src="" alt="Resultado de detección" style="display:none;" />
+        <div id="result-meta" style="margin-top: 12px; font-size: 0.85rem; color: var(--muted);">
+          Sube una foto o usa la cámara en vivo para detectar frutas y verduras en buen o mal estado.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2: HISTORIAL DEL DÍA EN BD -->
+  <div id="tab-history" class="tab-panel">
+    <div class="card">
+      <h2>
+        Historial de Verduras Podridas Detectadas Hoy (`detections`)
+        <button onclick="loadDashboardData()" class="tab-btn" style="padding:5px 12px;">Actualizar</button>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Inspección #</th>
+              <th>Hora</th>
+              <th>Tienda</th>
+              <th>Verdura Detectada</th>
+              <th>Estado</th>
+              <th>Confianza YOLO</th>
+            </tr>
+          </thead>
+          <tbody id="detections-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bitácora de Inspecciones de Hoy (`inspections`)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Inspección #</th>
+              <th>Hora</th>
+              <th>Tienda</th>
+              <th>Cámara (SHA-256)</th>
+              <th>Archivo</th>
+              <th>Rostros Difuminados</th>
+              <th>Resultado en la Toma</th>
+              <th>Latencia (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="inspections-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 3: TABLERO ADMIN Y PIPELINE MLOPS (REQ 2 y 5) -->
+  <div id="tab-mlops" class="tab-panel">
+    <div class="card">
+      <h2>Pipeline MLOps: Versionado, Compuerta de Aceptación y Monitoreo de Deriva (Requisitos 2 y 5)</h2>
+      <div id="mlops-summary-box" style="margin-bottom: 14px; font-size: 0.88rem;">Cargando estado MLOps...</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Versión del Modelo</th>
+            <th>Versión del Dataset</th>
+            <th>Precisión (P)</th>
+            <th>Recall (R)</th>
+            <th>mAP@50</th>
+            <th>mAP@50-95</th>
+            <th>Dictamen de Compuerta (Umbral P &ge; 90%)</th>
+          </tr>
+        </thead>
+        <tbody id="mlops-registry-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 4: FINOPS OPERATIVO (REQ 6) -->
+  <div id="tab-finops" class="tab-panel">
+    <div class="card">
+      <h2>FinOps Operativo: Costo por Componente Etiquetado y Alerta de Presupuesto (Requisito 6)</h2>
+      <div id="finops-budget-box" style="margin-bottom: 12px;"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Etiqueta de Componente</th>
+            <th>Proyecto / Ambiente</th>
+            <th>Costo Diario (MXN)</th>
+            <th>Costo Mensual (MXN)</th>
+            <th>Descripción Operativa</th>
+          </tr>
+        </thead>
+        <tbody id="finops-components-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Registros Individuales por Petición Hoy (`finops_logs`)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Inspección #</th>
+              <th>Tiempo Total (ms)</th>
+              <th>CPU (ms)</th>
+              <th>RAM (MB)</th>
+              <th>Costo Energía Edge</th>
+              <th>Costo Cloud Amortizado</th>
+              <th>Costo Unitario Medido</th>
+              <th>Etiquetas (Tags)</th>
+            </tr>
+          </thead>
+          <tbody id="finops-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 5: ESTADOS DE CUENTA Y CONCILIACIÓN DE 2 CLIENTES (REQ 7) -->
+  <div id="tab-billing" class="tab-panel">
+    <div class="card">
+      <h2>Medidor de Uso Facturable y Conciliación para 2 Clientes de Prueba (Requisito 7 — Tarifa $1,600.00 MXN/mes)</h2>
+      <div id="billing-reconcile-container">Cargando estados de cuenta de store-01 y store-02...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let mediaStream = null;
+  let periodicTimerId = null;
+  let countdownIntervalId = null;
+  let remainingSeconds = 0;
+
+  // Sonido de notificación suave de dos tonos cortos (Web Audio API, sin sirenas escandalosas)
+  function playSoftAlertSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+
+      const playTone = (freq, startTime, duration) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      };
+
+      const now = ctx.currentTime;
+      // Dos notas suaves tipo "ding-dong" discreto (Mi5 -> Sol5)
+      playTone(659.25, now, 0.14);
+      playTone(783.99, now + 0.16, 0.22);
+    } catch (e) {
+      console.warn('No se pudo reproducir el tono suave:', e);
+    }
+  }
+
+  function getApiKey() {
+    return document.getElementById('api_key_input').value.trim();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    loadDashboardData();
+  }
+
+  function switchSubTab(subId, btn) {
+    document.querySelectorAll('.subtab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(subId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function toggleCamera() {
+    const video = document.getElementById('webcam-video');
+    const btnCam = document.getElementById('btn-start-cam');
+    const btnNow = document.getElementById('btn-detect-now');
+    const btnTimer = document.getElementById('btn-toggle-timer');
+
+    if (mediaStream) {
+      if (periodicTimerId) togglePeriodicTimer();
+      mediaStream.getTracks().forEach(t => t.stop());
+      mediaStream = null;
+      video.style.display = 'none';
+      btnCam.textContent = 'Encender Cámara';
+      btnNow.disabled = true;
+      btnTimer.disabled = true;
+      return;
+    }
+
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+      video.srcObject = mediaStream;
+      video.style.display = 'block';
+      btnCam.textContent = 'Apagar Cámara';
+      btnNow.disabled = false;
+      btnTimer.disabled = false;
+    } catch (err) {
+      alert('No se pudo acceder a la cámara web: ' + err.message);
+    }
+  }
+
+  function togglePeriodicTimer() {
+    const btnTimer = document.getElementById('btn-toggle-timer');
+    const badge = document.getElementById('timer-countdown');
+
+    if (periodicTimerId) {
+      clearInterval(periodicTimerId);
+      clearInterval(countdownIntervalId);
+      periodicTimerId = null;
+      countdownIntervalId = null;
+      btnTimer.textContent = '▶ Iniciar Monitoreo Automático';
+      badge.textContent = 'Temporizador: Inactivo';
+      badge.className = 'badge';
+      return;
+    }
+
+    const mins = parseFloat(document.getElementById('interval_minutes').value) || 1;
+    const intervalSec = Math.max(3, Math.round(mins * 60));
+    remainingSeconds = intervalSec;
+
+    // Hacer una primera captura al iniciar y programar las siguientes cada X minutos
+    captureAndEvaluateNow();
+
+    btnTimer.textContent = '⏹ Detener Monitoreo Automático';
+    badge.className = 'badge green';
+
+    countdownIntervalId = setInterval(() => {
+      remainingSeconds--;
+      if (remainingSeconds <= 0) remainingSeconds = intervalSec;
+      const m = Math.floor(remainingSeconds / 60);
+      const s = remainingSeconds % 60;
+      badge.textContent = `Próxima captura en: ${m}m ${s < 10 ? '0' + s : s}s`;
+    }, 1000);
+
+    periodicTimerId = setInterval(() => {
+      remainingSeconds = intervalSec;
+      captureAndEvaluateNow();
+    }, intervalSec * 1000);
+  }
+
+  async function captureAndEvaluateNow() {
+    const video = document.getElementById('webcam-video');
+    const canvas = document.getElementById('webcam-canvas');
+    if (!mediaStream || video.readyState < 2) {
+      alert('Primero enciende la cámara web.');
+      return;
+    }
+
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const formData = new FormData();
+      formData.append('file', blob, `cam_live_${Date.now()}.jpg`);
+      formData.append('store_id', document.getElementById('store_id').value);
+      formData.append('camera_id', document.getElementById('camera_id').value);
+      formData.append('conf_threshold', document.getElementById('conf_threshold').value);
+      await sendInferenceFormData(formData);
+    }, 'image/jpeg', 0.90);
+  }
+
+  async function submitInference(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById('image_file');
+    if (!fileInput.files.length) return;
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    formData.append('store_id', document.getElementById('store_id').value);
+    formData.append('camera_id', document.getElementById('camera_id').value);
+    formData.append('conf_threshold', document.getElementById('conf_threshold').value);
+    await sendInferenceFormData(formData);
+  }
+
+  async function sendInferenceFormData(formData) {
+    const alertBox = document.getElementById('alert-box');
+    const resImg = document.getElementById('result-img');
+    const resMeta = document.getElementById('result-meta');
+    const badge = document.getElementById('res-id-badge');
+
+    badge.textContent = "Analizando...";
+    try {
+      const resp = await fetch('/api/v1/infer', {
+        method: 'POST',
+        headers: { 'X-API-Key': getApiKey() },
+        body: formData
+      });
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        const msg = (data.detail && data.detail.error) ? data.detail.error : (data.detail || JSON.stringify(data));
+        alertBox.className = 'alert-banner danger';
+        alertBox.textContent = `Rechazado (HTTP ${resp.status}): ${msg}`;
+        resImg.style.display = 'none';
+        badge.textContent = `Error HTTP ${resp.status}`;
+        loadDashboardData();
+        return;
+      }
+
+      badge.textContent = `Inspección #${data.inspection_id} (${data.finops.processing_time_ms.toFixed(1)} ms)`;
+      if (data.summary.has_rotten) {
+        alertBox.className = 'alert-banner danger';
+        alertBox.textContent = data.summary.status_message;
+        // Reproducir sonido suave cuando se detecta al menos 1 producto echado a perder
+        playSoftAlertSound();
+      } else {
+        alertBox.className = 'alert-banner ok';
+        alertBox.textContent = data.summary.status_message;
+      }
+
+      resImg.src = 'data:image/jpeg;base64,' + data.annotated_image_b64;
+      resImg.style.display = 'block';
+
+      resMeta.innerHTML = `
+        <strong>En esta imagen:</strong> ${data.summary.rotten_count} podrido(s), ${data.summary.fresh_in_frame} fresco(s) |
+        <strong>Privacidad:</strong> Cámara <code>${data.privacy_lfpdppp.camera_id_pseudonymized}</code>, ${data.privacy_lfpdppp.faces_detected_and_blurred} rostro(s) difuminado(s) |
+        <strong>Costo FinOps:</strong> $${data.finops.total_unit_cost_mxn.toFixed(7)} MXN
+      `;
+      loadDashboardData();
+    } catch (err) {
+      alertBox.className = 'alert-banner danger';
+      alertBox.textContent = 'Error: ' + err.message;
+    }
+  }
+
+  async function resetDatabase() {
+    if (!confirm('¿Reiniciar todos los contadores de la base de datos a 0?')) return;
+    const res = await fetch('/api/v1/reset', {
+      method: 'POST',
+      headers: { 'X-API-Key': getApiKey() }
+    });
+    if (!res.ok) {
+      alert('Error HTTP ' + res.status + ': API Key inválida.');
+      loadDashboardData();
+      return;
+    }
+    loadDashboardData();
+  }
+
+  async function loadDashboardData() {
+    try {
+      const [histRes, finRes, mlopsRes, billRes] = await Promise.all([
+        fetch('/api/v1/history?only_today=true&limit=60'),
+        fetch('/api/v1/finops?limit=60'),
+        fetch('/api/v1/mlops/status'),
+        fetch('/api/v1/billing/reconcile/all')
+      ]);
+      const hist = await histRes.json();
+      const fin = await finRes.json();
+      const mlops = await mlopsRes.json();
+      const bill = await billRes.json();
+
+      const k = hist.daily_kpis;
+      document.getElementById('current-date-badge').textContent = `Fecha Hoy: ${k.current_date}`;
+      document.getElementById('kpi-errors').textContent = `Errores (Auth/Formato) hoy: ${k.today_errors}`;
+      document.getElementById('kpi-inspections').textContent = k.today_inspections;
+      document.getElementById('kpi-rotten').textContent = k.today_rotten_detected;
+      document.getElementById('kpi-faces').textContent = k.today_faces_blurred;
+      document.getElementById('kpi-latency').textContent = `${k.today_avg_latency_ms.toFixed(1)} ms`;
+      document.getElementById('kpi-unitcost').textContent = `Costo medido: $${fin.finops_summary.measured_unit_cost_mxn.toFixed(6)} MXN`;
+
+      document.getElementById('detections-tbody').innerHTML = hist.rotten_detections.map(d => `
+        <tr>
+          <td>#${d.detection_id}</td>
+          <td>#${d.inspection_id}</td>
+          <td>${d.created_at}</td>
+          <td><code>${d.store_id}</code></td>
+          <td><strong>${d.produce_type}</strong> (<code>${d.class_name}</code>)</td>
+          <td><span class="badge red">PODRIDO</span></td>
+          <td>${(d.confidence * 100).toFixed(1)}%</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">No se han detectado verduras podridas el día de hoy.</td></tr>';
+
+      document.getElementById('inspections-tbody').innerHTML = hist.recent_inspections.map(i => `
+        <tr>
+          <td>#${i.inspection_id}</td>
+          <td>${i.created_at}</td>
+          <td><code>${i.store_id}</code></td>
+          <td><code>${i.camera_hash}</code></td>
+          <td>${i.filename}</td>
+          <td>${i.faces_blurred}</td>
+          <td><strong style="color:${i.rotten_count > 0 ? 'var(--red)' : 'var(--green)'}">${i.rotten_count} podrido(s)</strong> (${i.fresh_in_frame} frescos en la toma)</td>
+          <td>${i.latency_ms.toFixed(1)} ms</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8">Sin inspecciones registradas hoy.</td></tr>';
+
+      document.getElementById('mlops-summary-box').innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;">
+          <div style="background:#0b1120; padding:12px; border-radius:8px; border:1px solid var(--border);">
+            <strong>Modelo Desplegado:</strong> <code>${mlops.active_model_version}</code><br/>
+            <strong>Hash SHA-256 Pesos:</strong> <code>${mlops.active_weights_sha256}</code><br/>
+            <strong>Dataset Activo:</strong> ${mlops.active_dataset_version}
+          </div>
+          <div style="background:#0b1120; padding:12px; border-radius:8px; border:1px solid var(--border);">
+            <strong>Compuerta de Aceptación:</strong> <span class="badge green">${mlops.acceptance_gate.decision}</span><br/>
+            <strong>Monitoreo de Deriva (Drift):</strong> <span class="badge ${mlops.drift_monitor.drift_detected ? 'red' : 'green'}">${mlops.drift_monitor.status}</span><br/>
+            <strong>Confianza Media en Producción:</strong> ${(mlops.drift_monitor.live_avg_confidence * 100).toFixed(1)}% (Umbral mín: ${(mlops.drift_monitor.min_threshold * 100).toFixed(0)}%)
+          </div>
+        </div>
+      `;
+      document.getElementById('mlops-registry-tbody').innerHTML = mlops.model_registry.map(m => `
+        <tr>
+          <td><code>${m.version}</code></td>
+          <td>${m.dataset_version}</td>
+          <td>${(m.precision * 100).toFixed(2)}%</td>
+          <td>${(m.recall * 100).toFixed(2)}%</td>
+          <td><strong>${(m.map50 * 100).toFixed(2)}%</strong></td>
+          <td>${(m.map50_95 * 100).toFixed(2)}%</td>
+          <td><span class="badge ${m.version.startsWith('v1.0') ? 'green' : 'red'}">${m.gate_status}</span></td>
+        </tr>
+      `).join('');
+
+      const cb = fin.component_breakdown;
+      document.getElementById('finops-budget-box').innerHTML = `
+        <div style="background:#0b1120; padding:12px 16px; border-radius:8px; border:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div><strong>Costo Diario Total:</strong> $${cb.daily_total_mxn.toFixed(2)} MXN | <strong>Costo Mensual Total por Tienda:</strong> $${cb.monthly_total_mxn.toFixed(2)} MXN</div>
+          <div><strong>Umbral Presupuesto OPEX ($${cb.monthly_budget_limit_mxn}):</strong> <span class="badge green">${cb.budget_alert_status}</span></div>
+          <div><strong>Tarifa Práctica 2.2 ($${cb.practice_2_2_tariff_mxn.toFixed(2)}):</strong> Margen Bruto <strong>${cb.gross_margin_vs_tariff_pct}%</strong></div>
+        </div>
+      `;
+      document.getElementById('finops-components-tbody').innerHTML = cb.components.map(c => `
+        <tr>
+          <td><code>${c.component_tag}</code></td>
+          <td><code>${c.project_tag} | ${c.env_tag}</code></td>
+          <td>$${c.daily_cost_mxn.toFixed(4)} MXN</td>
+          <td><strong>$${c.monthly_cost_mxn.toFixed(2)} MXN</strong></td>
+          <td>${c.description}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('finops-tbody').innerHTML = fin.logs.map(f => `
+        <tr>
+          <td>#${f.finops_id}</td>
+          <td>#${f.inspection_id}</td>
+          <td>${f.processing_time_ms.toFixed(1)} ms</td>
+          <td>${f.cpu_time_ms.toFixed(1)} ms</td>
+          <td>${f.memory_mb.toFixed(1)} MB</td>
+          <td>$${f.edge_energy_cost_mxn.toFixed(8)}</td>
+          <td>$${f.cloud_amortized_cost_mxn.toFixed(8)}</td>
+          <td><strong>$${f.total_unit_cost_mxn.toFixed(8)} MXN</strong></td>
+          <td><code>${f.tag_project} | ${f.tag_cost_center} | ${f.tag_model_version}</code></td>
+        </tr>
+      `).join('') || '<tr><td colspan="9">Sin registros FinOps hoy.</td></tr>';
+
+      document.getElementById('billing-reconcile-container').innerHTML = bill.clients.map(st => `
+        <div style="background:#0b1120; border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <div><strong>Cliente:</strong> ${st.client.store_name} (<code>${st.client.store_id}</code> — RFC: ${st.client.rfc})</div>
+            <div><strong>Folio:</strong> <code>${st.statement_folio}</code> | <span class="badge green">${st.reconciliation.status}</span></div>
+          </div>
+          <div class="grid-2">
+            <table>
+              <tr><th>Unidades Medidas en Tabla <code>inspections</code></th><td>${st.reconciliation.measured_in_inspections_table}</td></tr>
+              <tr><th>Unidades Medidas en Tabla <code>finops_logs</code></th><td>${st.reconciliation.measured_in_finops_table}</td></tr>
+              <tr><th>Unidades Facturadas / Diferencia</th><td><strong>${st.reconciliation.invoiced_units}</strong> (Diferencia: ${st.reconciliation.discrepancy_units})</td></tr>
+              <tr><th>Podridos Detectados / Rostros Anonimizados</th><td><strong style="color:var(--red)">${st.usage_metrics.rotten_items_count} podridos</strong> / ${st.usage_metrics.faces_anonymized_lfpdppp} rostros</td></tr>
+            </table>
+            <table>
+              <tr><th>Tarifa Mensual Base (Práctica 2.2)</th><td>$${st.charges_mxn.monthly_base_subscription.toFixed(2)} MXN (Incluye 50,000 u)</td></tr>
+              <tr><th>Cargo Excedente + IVA (16%)</th><td>$${st.charges_mxn.overage_charge.toFixed(2)} + $${st.charges_mxn.iva_16_pct.toFixed(2)} MXN</td></tr>
+              <tr><th>Total Mensual a Pagar</th><td><strong style="color:var(--green);">$${st.charges_mxn.total_due.toFixed(2)} MXN</strong></td></tr>
+              <tr><th>COGS Medido vs Margen Bruto Unitario</th><td>COGS: $${st.unit_economics_validation.total_monthly_cogs_mxn.toFixed(2)} MXN | <strong>Margen: ${st.unit_economics_validation.gross_margin_pct}%</strong></td></tr>
+            </table>
+          </div>
+        </div>
+      `).join('');
+
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', loadDashboardData);
+</script>
+</body>
+</html>
